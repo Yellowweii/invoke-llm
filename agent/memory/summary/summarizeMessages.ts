@@ -1,9 +1,7 @@
-import type { Asset } from "@/agent/types/memory";
 import type { Message } from "@/agent/types/message";
 
 export interface SummarizeMessagesOptions {
   messages: Message[];
-  assets: Asset[];
   previousSummary?: string;
   signal?: AbortSignal;
 }
@@ -11,12 +9,12 @@ export interface SummarizeMessagesOptions {
 export const summarizeMessages = async (
   options: SummarizeMessagesOptions,
 ): Promise<string> => {
-  const { messages, assets, previousSummary, signal } = options;
+  const { messages, previousSummary, signal } = options;
 
   const response = await fetch("/api/summarizeConversation", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages, assets, previousSummary }),
+    body: JSON.stringify({ messages, previousSummary }),
     signal,
   });
 

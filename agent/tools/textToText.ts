@@ -1,7 +1,8 @@
 import { consumeSseStream } from "@/lib/consumeSseStream";
+import type { LlmApiMessage } from "@/lib/messageContent";
 
-export const textToTextWithPrompt = async (
-  prompt: string,
+export const textToTextWithMessages = async (
+  messages: LlmApiMessage[],
   onChunk: (text: string) => void,
   onDone: () => void,
   signal?: AbortSignal,
@@ -9,7 +10,7 @@ export const textToTextWithPrompt = async (
   const response = await fetch("/api/text2Text", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ prompt }),
+    body: JSON.stringify({ messages }),
     signal,
   });
 

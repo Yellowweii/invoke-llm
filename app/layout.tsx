@@ -1,12 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { AppToaster } from "@/views/Agent/components/AppToaster";
 import "./css/globals.css";
-import "sonner/dist/styles.css";
-import "./css/sonnerOverrides.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://ai.yellowwei.cn";
 const siteDescription =
-  "基于 LLM 的个人 AI Agent：意图识别、任务规划与多模态执行。支持文字、图片、语音输入与流式播报，具备会话记忆与上下文管理。";
+  "基于 LLM 的个人 AI Agent：支持多轮对话与会话记忆。";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -21,15 +18,7 @@ export const metadata: Metadata = {
     "AI Agent",
     "人工智能",
     "LLM",
-    "意图识别",
-    "任务规划",
-    "多模态",
-    "文生文",
-    "文生图",
-    "文生视频",
-    "语音输入",
-    "语音播报",
-    "图片上传",
+    "对话",
     "会话记忆",
   ],
   authors: [{ name: "Yellowwei" }],
@@ -96,10 +85,7 @@ const jsonLd = {
     priceCurrency: "CNY",
   },
   featureList: [
-    "意图识别与任务规划",
-    "文生文 / 文生图 / 文生视频",
-    "语音输入与流式语音播报",
-    "图片上传与视觉理解",
+    "多轮对话",
     "会话记忆与上下文管理",
   ],
 };
@@ -126,7 +112,6 @@ export default function RootLayout({
       </head>
       <body className="h-full antialiased">
         {children}
-        <AppToaster />
       </body>
     </html>
   );

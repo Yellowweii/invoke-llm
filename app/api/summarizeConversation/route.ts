@@ -5,15 +5,16 @@ import {
 import type { SummarizeConversationRequest } from "@/interfaces/summarizeConversation";
 import { formatHistoryMessages } from "@/agent/memory/summary/formatHistoryMessages";
 import type { LlmApiMessage } from "@/lib/messageContent";
+import {
+  fetchDashScopeChatCompletions,
+  resolveTextModel,
+} from "@/lib/dashscope";
 
-type SummaryLlmMessage = {
-  role: "system" | "user" | "assistant";
-  content: LlmApiMessage["content"];
-};
+type SummaryLlmMessage = LlmApiMessage;
 
 export const POST = async (req: Request) => {
   try {
-    const { messages, assets, previousSummary } =
+    const { messages, previousSummary } =
       (await req.json()) as SummarizeConversationRequest;
     const signal = req.signal;
 
@@ -22,10 +23,6 @@ export const POST = async (req: Request) => {
     }
 
     const isIncremental = Boolean(previousSummary?.trim());
-    const formattedHistoryMessages = formatHistoryMessages(
-      messages,
-      assets ?? [],
-    );
 
     const systemContent = isIncremental
       ? `${INCREMENTAL_CONVERSATION_SUMMARY_SYSTEM_PROMPT}\n\n# 已有摘要\n\n${previousSummary}`
@@ -33,23 +30,15 @@ export const POST = async (req: Request) => {
 
     const llmMessages: SummaryLlmMessage[] = [
       { role: "system", content: systemContent },
-      ...formattedHistoryMessages,
+      ...formatHistoryMessages(messages),
     ];
 
-    const response = await fetch(
-      `${process.env.LLM_API_BASE_URL}/v1/chat/completions`,
+    const response = await fetchDashScopeChatCompletions(
       {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${process.env.LLM_API_KEY}`,
-        },
-        body: JSON.stringify({
-          model: process.env.LLM_TEXT_MODEL,
-          messages: llmMessages,
-        }),
-        signal,
+        model: resolveTextModel(),
+        messages: llmMessages,
       },
+      signal,
     );
 
     if (!response.ok) {

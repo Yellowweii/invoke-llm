@@ -1,17 +1,6 @@
-import type { Asset } from "@/agent/types/memory";
-import type { Message } from "@/agent/types/message";
 import type { LlmApiMessage } from "@/lib/messageContent";
-import { formatMessageWithAssets } from "@/agent/memory/shared/formatMessageWithAssets";
+import type { Message } from "@/agent/types/message";
+import { toLlmApiMessages } from "@/lib/messageContent";
 
-export const formatHistoryMessages = (
-  messages: Message[],
-  assets: Asset[],
-): LlmApiMessage[] =>
-  messages.flatMap((message) => {
-    const content = formatMessageWithAssets(message, assets);
-    if (!content) {
-      return [];
-    }
-
-    return [{ role: message.role, content }];
-  });
+export const formatHistoryMessages = (messages: Message[]): LlmApiMessage[] =>
+  toLlmApiMessages(messages);

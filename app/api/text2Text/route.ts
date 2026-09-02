@@ -1,29 +1,24 @@
 import type { Text2TextRequest } from "@/interfaces/text2Text";
+import {
+  fetchDashScopeChatCompletions,
+  resolveTextModel,
+} from "@/lib/dashscope";
 
 export const POST = async (req: Request) => {
-  const { prompt } = (await req.json()) as Text2TextRequest;
+  const { messages } = (await req.json()) as Text2TextRequest;
   const signal = req.signal;
 
-  const taskPrompt = prompt?.trim();
-  if (!taskPrompt) {
-    return Response.json({ error: "缺少文本生成 prompt" }, { status: 400 });
+  if (!Array.isArray(messages) || messages.length === 0) {
+    return Response.json({ error: "缺少对话消息" }, { status: 400 });
   }
 
-  const response = await fetch(
-    `${process.env.LLM_API_BASE_URL}/v1/chat/completions`,
+  const response = await fetchDashScopeChatCompletions(
     {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.LLM_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model: process.env.LLM_TEXT_MODEL,
-        messages: [{ role: "user", content: taskPrompt }],
-        stream: true,
-      }),
-      signal,
+      model: resolveTextModel(),
+      messages,
+      stream: true,
     },
+    signal,
   );
 
   if (!response.ok) {

@@ -1,3 +1,5 @@
+import type { LlmApiMessage } from "@/lib/messageContent";
+
 export interface Text2TextRequest {
-  prompt: string;
+  messages: LlmApiMessage[];
 }
